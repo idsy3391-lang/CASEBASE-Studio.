@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CASEBASE Studio — визуальный конструктор</title>
+<style>
+:root{--bg:#111318;--panel:#191d25;--panel2:#202631;--line:#303744;--text:#f4f5f7;--muted:#9ba4b2;--yellow:#f5c542;--blue:#8eb8ff;--green:#73d6a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:9px 12px}button:hover{border-color:#657184}button.primary{background:var(--yellow);border-color:var(--yellow);color:#171717;font-weight:700}button.ghost{background:transparent}button.small{padding:6px 9px;font-size:12px}
+.top{height:60px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;background:#151920;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}.logo{background:var(--yellow);color:#161616;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-weight:900}
+.top-actions{display:flex;gap:8px;align-items:center}.status{color:var(--green);font-size:12px}
+.app{display:grid;grid-template-columns:220px minmax(340px,1fr) 260px;height:calc(100vh - 60px);min-height:600px}
+.left,.right{background:var(--panel);overflow:auto;padding:16px;border-right:1px solid var(--line)}.right{border-right:0;border-left:1px solid var(--line)}
+.section-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin:5px 0 12px}
+.project-name{font-weight:700;font-size:15px;margin-bottom:4px}.sub{color:var(--muted);font-size:12px}
+.block-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.block-btn{padding:12px 8px;text-align:left;min-height:68px;font-size:12px}.block-btn b{display:block;font-size:19px;margin-bottom:5px}
+.page-item{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:8px;margin:4px 0;color:#dfe3e9;gap:6px}.page-item.active{background:#2b3340;color:var(--yellow)}.page-item .page-open{flex:1;text-align:left;padding:4px 2px;border:0;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.page-item .page-action{padding:3px 6px;border:0;background:transparent;color:var(--muted)}
+.center{overflow:auto;padding:20px;background:radial-gradient(ellipse at 50% 0%,#202733 0,transparent 55%),#11151b}
+.canvas-head{max-width:900px;margin:0 auto 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.canvas-wrap{max-width:900px;min-height:600px;margin:auto;background:#f4f6f9;color:#202633;border-radius:13px;overflow:hidden;box-shadow:0 18px 55px #0006}
+.sitebar{height:48px;background:white;border-bottom:1px solid #e6e9ef;display:flex;align-items:center;padding:0 20px;justify-content:space-between;color:#293242}.sitebrand{font-weight:800}.site-nav{display:flex;gap:15px;font-size:12px;color:#667085}
+.canvas{padding:26px;min-height:550px}.empty{border:2px dashed #c5ccd7;border-radius:12px;padding:50px 20px;text-align:center;color:#687386}
+.node{position:relative;border:1px solid transparent;border-radius:8px;padding:10px;margin:7px 0;cursor:pointer}.node:hover{border-color:#9bb5dd}.node.selected{outline:2px solid #5b8de2;background:#eaf1ff}.node.dragging{opacity:.42}.node.drop-before{box-shadow:inset 0 3px 0 #e0ad20}.node.drop-after{box-shadow:inset 0 -3px 0 #e0ad20}.node .node-tools{display:none;position:absolute;right:5px;top:5px;gap:4px}.node.selected .node-tools{display:flex}.node-tools button{font-size:11px;padding:3px 6px;background:#202b3c;color:white;border:0}
+.hero{padding:30px 22px;background:#fff;border-radius:12px}.hero h1{font-size:30px;line-height:1.15;margin:0 0 12px}.hero p{color:#667085;max-width:550px;line-height:1.55}.site-button{display:inline-block;background:#202a38;color:white;border:0;border-radius:8px;padding:10px 15px;margin-top:8px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.metric{background:white;border:1px solid #e7eaf0;border-radius:10px;padding:15px}.metric strong{display:block;font-size:22px;margin-top:8px}.metric span{font-size:12px;color:#6b7280}
+.content-card{background:white;border:1px solid #e6eaf0;border-radius:11px;padding:18px}.content-card h3{margin:0 0 8px}.content-card p{color:#687386;line-height:1.5;margin:0}
+.table-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px;margin:10px 0}.table-tools input,.table-tools select{min-width:0;padding:8px;border:1px solid #d7dce5;border-radius:7px;background:white;color:#222}.table-sort{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:0}.preview-table{width:100%;border-collapse:collapse;background:white}.preview-table th,.preview-table td{text-align:left;padding:10px;border-bottom:1px solid #e7eaf0;font-size:13px;white-space:nowrap}
+.right label{display:block;color:var(--muted);font-size:12px;margin:13px 0 6px}.right input,.right textarea,.right select,.ai-box textarea{width:100%;background:#11151b;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px;outline:none}.right textarea{min-height:76px;resize:vertical}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}
+.ai-box{margin-top:16px}.ai-box textarea{min-height:100px}.divider{height:1px;background:var(--line);margin:18px 0}
+.preview-mode .node{cursor:default;border-color:transparent!important;outline:0!important;background:transparent!important}.preview-mode .node-tools{display:none!important}.preview-mode .site-nav span{cursor:pointer}.preview-mode .site-nav span:hover{text-decoration:underline}.preview-mode #canvas{padding-top:30px}
+.form-preview{background:#fff;border:1px solid #e6eaf0;border-radius:11px;padding:20px;max-width:560px}.form-preview h3{margin:0 0 14px}.form-preview label{display:block;color:#475467;font-size:13px;margin:12px 0 5px}.form-preview input{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;color:#202633;background:#fff}.form-preview button{background:var(--yellow);border:0;border-radius:8px;padding:11px 16px;margin-top:14px;color:#171717;font-weight:700}.form-preview .form-note{font-size:12px;color:#667085;margin-top:10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#26313e;border:1px solid #465365;padding:10px 15px;border-radius:10px;display:none;z-index:10}
+@media(max-width:900px){.app{grid-template-columns:175px minmax(300px,1fr)}.right{display:none}.left{padding:12px}.center{padding:12px}}
+@media(max-width:620px){.top{padding:0 10px}.top .hide-mobile{display:none}.app{display:block;height:auto}.left{border:0;border-bottom:1px solid var(--line)}.block-list{grid-template-columns:repeat(4,1fr)}.block-btn{min-height:52px;padding:7px 4px;text-align:center}.block-btn b{font-size:16px}.center{min-height:75vh}.canvas-wrap{min-height:500px}.canvas{padding:14px}.hero h1{font-size:24px}.metric-grid{grid-template-columns:1fr}.site-nav{gap:7px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo">C</div><span>CASEBASE <span style="color:var(--yellow)">STUDIO</span></span><span class="hide-mobile" style="color:var(--muted);font-weight:400">/ Новый проект</span></div>
+ <div class="top-actions"><span class="status hide-mobile" id="saveStatus">● Автосохранение включено</span><button class="ghost hide-mobile" id="previewBtn">Предпросмотр</button><button class="primary" id="exportBtn">Экспорт проекта</button></div>
+</header>
+<div class="app">
+ <aside class="left">
+  <div class="project-name">Мой первый проект</div><div class="sub">Визуальный конструктор · Без обязательного ИИ</div>
+  <div id="visualPanel">
+   <div class="section-title">Страницы</div>
+   <div id="pages"></div>
+   <button class="small ghost" id="addPage" style="width:100%;margin:7px 0 18px">＋ Добавить страницу</button>
+   <div class="section-title">Добавить элемент</div>
+   <div class="block-list">
+    <button class="block-btn" data-type="heading"><b>H</b>Заголовок</button>
+    <button class="block-btn" data-type="text"><b>≡</b>Текст</button>
+    <button class="block-btn" data-type="button"><b>▣</b>Кнопка</button>
+    <button class="block-btn" data-type="card"><b>▤</b>Карточка</button>
+    <button class="block-btn" data-type="metrics"><b>▦</b>Показатели</button>
+    <button class="block-btn" data-type="table"><b>▥</b>Таблица</button>
+    <button class="block-btn" data-type="form"><b>✉</b>Форма</button>
+   </div>
+   <div class="hint">Выберите элемент на странице, чтобы изменить его свойства. Перетаскивайте блоки за значок ⠿ мышью или пальцем. Стрелки также доступны.</div>
+  </div>
+  <div class="divider"></div>
+  <div class="section-title">Облачные заявки</div>
+  <div id="cloudAuth">
+   <div class="hint" id="cloudStatus">Подключение к базе данных. Войдите или создайте аккаунт владельца.</div>
+   <div id="projectManager" style="display:none;margin:10px 0;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px">
+    <label>Мои проекты</label><select id="cloudProjectSelect" style="width:100%;margin-bottom:8px"></select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><button class="small primary" id="createCloudProject">＋ Новый</button><button class="small" id="renameCloudProject">Переименовать</button><button class="small" id="deleteCloudProject" style="grid-column:1/-1;color:#ff9b9b">Удалить проект</button></div>
+   </div>
+   <label>Email владельца</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="you@example.com">
+   <label>Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Минимум 6 символов">
+   <div style="display:flex;gap:7px;margin-top:10px"><button class="small primary" id="cloudSignIn">Войти</button><button class="small" id="cloudSignUp">Регистрация</button></div>
+   <button class="small ghost" id="cloudSignOut" style="display:none;margin-top:8px">Выйти</button>
+   <button class="small" id="refreshCloudSubmissions" style="display:none;margin-top:8px;width:100%">Обновить заявки</button>
+   <div id="cloudSubmissionList" class="hint"></div>
+  </div>
+ </aside>
+ <main class="center">
+  <div class="canvas-head"><div><b>Редактор страницы</b><div class="sub">Собирайте страницы из блоков и настраивайте их свойства</div></div><div><button class="small" id="desktopBtn">Desktop</button> <button class="small" id="mobileBtn">Mobile</button></div></div>
+  <div class="canvas-wrap" id="canvasWrap">
+   <div class="sitebar"><div class="sitebrand" id="siteBrand">МОЙ ПРОЕКТ</div><div class="site-nav" id="siteNav"></div></div>
+   <div class="canvas" id="canvas"></div>
+  </div>
+ </main>
+ <aside class="right">
+  <div class="section-title">Свойства элемента</div>
+  <div id="inspector"><div class="hint">Выберите элемент на холсте, чтобы изменить текст, оформление и действие.</div></div>
+  <div class="divider"></div>
+  <div class="section-title">Настройки проекта</div>
+  <label>Название сайта</label><input id="projectTitle" value="Мой проект">
+  <label>Цвет акцента</label><input id="accent" type="color" value="#f5c542" style="height:38px;padding:3px">
+  <div class="hint">Проект автоматически сохраняется в этом браузере на этом устройстве. Для переноса используйте экспорт JSON.</div>
+ </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+let blocks=[
+ {id:1,type:'hero',title:'Ваш бизнес. Под вашим контролем.',text:'Создайте удобное рабочее пространство для команды, задач и ежедневных процессов.',button:'Начать работу'},
+ {id:2,type:'metrics',title:'Ключевые показатели'},
+ {id:3,type:'card',title:'Управляйте процессами',text:'Добавляйте нужные разделы, отслеживайте задачи и держите важную информацию под рукой.'}
+],selected=null,nextId=4,mode='visual',mobile=false;
+let pages=[{id:1,name:'Главная',blocks:blocks}],activePageId=1,nextPageId=2,previewMode=false;
+const STORAGE_KEY='casebase_studio_project_v2';
+// Supabase project configuration supplied by the user.
+const SUPABASE_URL='https://tpwomcuhltqdnzjpgjjq.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_Is_kcXYFKNr_ZZEs7rNsYQ_J_UdYW2n';
+const SUPABASE_LEGACY_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwd29tY3VobHRxZG56anBnampxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTE0ODEsImV4cCI6MjExMjI2NzQ4MX0.P0v8p5ikpg1pVJ0zQt7UJtKoMmA0YsKMyr1VMtmYmv8';
+const CLOUD_SESSION_KEY='casebase_studio_supabase_session_v1';
+let cloudSession=null,cloudProjectId=null,cloudProjects=[],cloudSaveTimer=null,cloudSaveBusy=false,cloudSaveQueued=false;
+function cloudHeaders(extra={}){return {'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+(cloudSession?.access_token||SUPABASE_LEGACY_ANON_KEY),...extra};}
+async function refreshCloudSessionIfNeeded(){if(!cloudSession?.refresh_token||!cloudSession?.expires_at)return;const expiresAt=Number(cloudSession.expires_at)*1000;if(expiresAt>Date.now()+60000)return;const response=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({refresh_token:cloudSession.refresh_token})});const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{}if(!response.ok)throw new Error(data.msg||data.message||data.error_description||'Не удалось обновить сессию');cloudSession=data;persistCloudSession();}
+async function cloudRequest(path,options={}){await refreshCloudSessionIfNeeded();const response=await fetch(SUPABASE_URL+path,{...options,headers:cloudHeaders(options.headers||{})});const raw=await response.text();let data=null;try{data=raw?JSON.parse(raw):null}catch{}if(!response.ok)throw new Error(data?.msg||data?.message||data?.error_description||data?.error||raw||('HTTP '+response.status));return data;}
+function cloudMessage(message,error=false){const el=$('#cloudStatus');if(el){el.textContent=message;el.style.color=error?'#ff9b9b':'var(--green)';}}
+function persistCloudSession(){if(cloudSession)localStorage.setItem(CLOUD_SESSION_KEY,JSON.stringify(cloudSession));else localStorage.removeItem(CLOUD_SESSION_KEY);}
+async function ensureCloudProject(){if(!cloudSession?.user?.id)return;const found=await cloudRequest('/rest/v1/studio_projects?select=id,name,project_data,created_at&owner_id=eq.'+encodeURIComponent(cloudSession.user.id)+'&order=created_at.asc');cloudProjects=Array.isArray(found)?found:[];if(!cloudProjects.length){const created=await cloudRequest('/rest/v1/studio_projects',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({owner_id:cloudSession.user.id,name:$('#projectTitle').value||'Мой проект',project_data:collectProjectData()})});if(!created?.[0]?.id)throw new Error('Не удалось создать проект в базе данных.');cloudProjects=[created[0]];}const chosen=cloudProjects.find(p=>p.id===cloudProjectId)||cloudProjects[0];await switchCloudProject(chosen.id,true);renderCloudProjectManager();}
+async function refreshCloudProjects(){if(!cloudSession?.user?.id)return;cloudProjects=await cloudRequest('/rest/v1/studio_projects?select=id,name,project_data,created_at&owner_id=eq.'+encodeURIComponent(cloudSession.user.id)+'&order=created_at.asc')||[];renderCloudProjectManager();}
+function renderCloudProjectManager(){const wrap=$('#projectManager'),select=$('#cloudProjectSelect');if(!wrap||!select)return;wrap.style.display=cloudSession?.access_token?'block':'none';select.innerHTML='';cloudProjects.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name||'Без названия';o.selected=p.id===cloudProjectId;select.appendChild(o);});$('#deleteCloudProject').disabled=cloudProjects.length<=1;}
+async function switchCloudProject(id,initial=false){const target=cloudProjects.find(p=>p.id===id);if(!target)return;if(!initial&&cloudProjectId===id)return;if(cloudProjectId&&cloudSession?.access_token){clearTimeout(cloudSaveTimer);while(cloudSaveBusy)await new Promise(resolve=>setTimeout(resolve,40));await saveCloudProjectNow();while(cloudSaveBusy)await new Promise(resolve=>setTimeout(resolve,40));}cloudProjectId=target.id;if(target.project_data&&Array.isArray(target.project_data.pages)&&target.project_data.pages.length){applyProjectData(target.project_data);cloudMessage('Открыт проект «'+(target.name||'Без названия')+'».');}else{const data=collectProjectData();await cloudRequest('/rest/v1/studio_projects?id=eq.'+encodeURIComponent(cloudProjectId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.name,project_data:data})});}localStorage.setItem(STORAGE_KEY,JSON.stringify(collectProjectData()));renderCloudProjectManager();await loadCloudSubmissions();}
+async function createCloudProject(){if(!cloudSession?.user?.id)return;const name=prompt('Название нового проекта:','Новый проект');if(!name||!name.trim())return;try{const blank={version:3,name:name.trim(),accent:'#f5c542',pages:[{id:1,name:'Главная',blocks:[]}],activePageId:1,nextId:1,nextPageId:2};const rows=await cloudRequest('/rest/v1/studio_projects',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({owner_id:cloudSession.user.id,name:name.trim(),project_data:blank})});if(!rows?.[0]?.id)throw new Error('Проект не создан');await refreshCloudProjects();await switchCloudProject(rows[0].id,true);toast('Новый проект создан');}catch(e){cloudMessage('Не удалось создать проект: '+e.message,true);}}
+async function renameCloudProject(){const project=cloudProjects.find(p=>p.id===cloudProjectId);if(!project)return;const name=prompt('Новое название проекта:',project.name||'');if(!name||!name.trim())return;try{await cloudRequest('/rest/v1/studio_projects?id=eq.'+encodeURIComponent(cloudProjectId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.trim()})});$('#projectTitle').value=name.trim();$('#siteBrand').textContent=name.trim().toUpperCase();document.title=name.trim()+' — CASEBASE Studio';saveProject();await refreshCloudProjects();cloudMessage('Название проекта изменено.');}catch(e){cloudMessage('Не удалось переименовать проект: '+e.message,true);}}
+async function deleteCloudProject(){if(cloudProjects.length<=1){cloudMessage('Нельзя удалить последний проект.',true);return;}const project=cloudProjects.find(p=>p.id===cloudProjectId);if(!project||!confirm('Удалить проект «'+project.name+'»? Это действие нельзя отменить.'))return;try{clearTimeout(cloudSaveTimer);await cloudRequest('/rest/v1/studio_projects?id=eq.'+encodeURIComponent(cloudProjectId),{method:'DELETE'});cloudProjectId=null;await refreshCloudProjects();await switchCloudProject(cloudProjects[0].id,true);cloudMessage('Проект удалён.');}catch(e){cloudMessage('Не удалось удалить проект: '+e.message,true);}}
+function collectProjectData(){syncActivePage();return {version:3,name:$('#projectTitle').value||'Мой проект',accent:$('#accent').value,pages,activePageId,nextId,nextPageId};}
+function applyProjectData(data){if(!data||!Array.isArray(data.pages)||!data.pages.length)return;pages=data.pages;activePageId=data.activePageId||pages[0].id;nextId=data.nextId||4;nextPageId=data.nextPageId||Math.max(...pages.map(p=>Number(p.id)||0))+1;const active=pages.find(p=>p.id===activePageId)||pages[0];activePageId=active.id;blocks=Array.isArray(active.blocks)?active.blocks:[];if(data.name)$('#projectTitle').value=data.name;if(data.accent)$('#accent').value=data.accent;$('#siteBrand').textContent=$('#projectTitle').value.toUpperCase();document.documentElement.style.setProperty('--yellow',$('#accent').value);document.title=$('#projectTitle').value+' — CASEBASE Studio';localStorage.setItem(STORAGE_KEY,JSON.stringify(collectProjectData()));render();inspect();renderPages();renderSiteNav();}
+async function saveCloudProjectNow(){if(!cloudSession?.access_token||!cloudProjectId)return;if(cloudSaveBusy){cloudSaveQueued=true;return;}cloudSaveBusy=true;try{const data=collectProjectData();await cloudRequest('/rest/v1/studio_projects?id=eq.'+encodeURIComponent(cloudProjectId),{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({name:data.name,project_data:data})});const st=$('#saveStatus');if(st)st.textContent='● Сохранено в облаке';}catch(e){const st=$('#saveStatus');if(st)st.textContent='● Локально сохранено · ошибка облака';cloudMessage('Не удалось сохранить проект в облако: '+e.message,true);}finally{cloudSaveBusy=false;if(cloudSaveQueued){cloudSaveQueued=false;saveCloudProjectNow();}}}
+function scheduleCloudSave(){if(!cloudSession?.access_token||!cloudProjectId)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(saveCloudProjectNow,700);}
+function updateCloudUI(){const signed=!!cloudSession?.access_token;$('#cloudSignIn').style.display=signed?'none':'inline-block';$('#cloudSignUp').style.display=signed?'none':'inline-block';$('#cloudSignOut').style.display=signed?'inline-block':'none';$('#refreshCloudSubmissions').style.display=signed?'inline-block':'none';$('#cloudEmail').disabled=signed;$('#cloudPassword').disabled=signed;if(signed){cloudMessage('Вход выполнен. Проекты подключены к облаку.');renderCloudProjectManager();}}
+async function cloudAuth(mode){const email=$('#cloudEmail').value.trim(),password=$('#cloudPassword').value;if(!email||!password){cloudMessage('Введите email и пароль.',true);return;}try{cloudMessage(mode==='signup'?'Создаём аккаунт…':'Входим…');const endpoint=mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password';const data=await fetch(SUPABASE_URL+endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY},body:JSON.stringify({email,password})}).then(async r=>{const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={message:t}}if(!r.ok)throw new Error(j.msg||j.message||j.error_description||'Ошибка авторизации');return j;});if(!data.access_token){cloudMessage('Аккаунт создан. Если включено подтверждение email, подтвердите адрес и затем войдите.',false);return;}cloudSession=data;persistCloudSession();await ensureCloudProject();updateCloudUI();await loadCloudSubmissions();}catch(e){cloudMessage('Ошибка: '+e.message,true);}}
+async function loadCloudSubmissions(){if(!cloudSession||!cloudProjectId)return;try{const rows=await cloudRequest('/rest/v1/studio_form_submissions?select=id,form_title,data,created_at&project_id=eq.'+encodeURIComponent(cloudProjectId)+'&order=created_at.desc&limit=100');const box=$('#cloudSubmissionList');box.innerHTML=rows.length?rows.map((r,i)=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(r.form_title||'Заявка')} · ${rows.length-i}</b><br><span>${esc(new Date(r.created_at).toLocaleString())}</span><br>${Object.entries(r.data||{}).map(([k,v])=>esc(k)+': '+esc(v)).join('<br>')}</div>`).join(''):'Заявок пока нет.';}catch(e){cloudMessage('Не удалось загрузить заявки: '+e.message,true);}}
+async function sendCloudSubmission(formId,formTitle,values){if(!cloudProjectId)throw new Error('Сначала войдите в CASEBASE Studio и создайте проект.');await fetch(SUPABASE_URL+'/rest/v1/studio_form_submissions',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_LEGACY_ANON_KEY,'Prefer':'return=minimal'},body:JSON.stringify({project_id:cloudProjectId,form_id:String(formId),form_title:formTitle||'Заявка',data:values})}).then(async r=>{if(!r.ok)throw new Error(await r.text()||'Не удалось сохранить заявку');});}
+async function restoreCloudSession(){try{const raw=localStorage.getItem(CLOUD_SESSION_KEY);if(!raw)return;cloudSession=JSON.parse(raw);await refreshCloudSessionIfNeeded();if(!cloudSession?.access_token)throw new Error('Сессия входа недействительна. Войдите повторно.');await ensureCloudProject();updateCloudUI();await loadCloudSubmissions();}catch(e){cloudSession=null;cloudProjectId=null;cloudProjects=[];persistCloudSession();updateCloudUI();cloudMessage('Не удалось восстановить вход: '+e.message,true);}}
+function syncActivePage(){const page=pages.find(p=>p.id===activePageId);if(page)page.blocks=blocks;}
+function saveProject(){try{syncActivePage();localStorage.setItem(STORAGE_KEY,JSON.stringify(collectProjectData()));const st=$('#saveStatus');if(st)st.textContent=cloudSession?.access_token?'● Изменения…':'● Сохранено локально';scheduleCloudSave();}catch(e){const st=$('#saveStatus');if(st)st.textContent='● Не удалось сохранить';}}
+function loadProject(){try{const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;const data=JSON.parse(raw);if(!data||!Array.isArray(data.pages)||!data.pages.length)return;pages=data.pages;activePageId=data.activePageId||pages[0].id;nextId=data.nextId||4;nextPageId=data.nextPageId||Math.max(...pages.map(p=>p.id))+1;const active=pages.find(p=>p.id===activePageId)||pages[0];activePageId=active.id;blocks=Array.isArray(active.blocks)?active.blocks:[];if(data.name)$('#projectTitle').value=data.name;if(data.accent)$('#accent').value=data.accent;$('#siteBrand').textContent=$('#projectTitle').value.toUpperCase();document.documentElement.style.setProperty('--yellow',$('#accent').value);document.title=$('#projectTitle').value+' — CASEBASE Studio';}catch(e){console.warn('Не удалось восстановить проект',e);}}
+function renderSiteNav(){const nav=$('#siteNav');if(!nav)return;nav.innerHTML='';pages.forEach(page=>{const link=document.createElement('span');link.textContent=page.name;link.title='Открыть страницу: '+page.name;link.onclick=()=>{if(previewMode)switchPage(page.id)};if(page.id===activePageId)link.style.fontWeight='800';nav.appendChild(link)});}
+function renderPages(){const root=$('#pages');root.innerHTML='';pages.forEach(page=>{const row=document.createElement('div');row.className='page-item'+(page.id===activePageId?' active':'');const open=document.createElement('button');open.className='page-open';open.textContent=(page.id===pages[0].id?'⌂ ':'▤ ')+page.name;open.title=page.name;open.onclick=()=>switchPage(page.id);const rename=document.createElement('button');rename.className='page-action';rename.textContent='✎';rename.title='Переименовать';rename.onclick=()=>{const name=prompt('Название страницы:',page.name);if(name&&name.trim()){page.name=name.trim();renderPages();saveProject();}};const del=document.createElement('button');del.className='page-action';del.textContent='×';del.title='Удалить страницу';del.disabled=pages.length===1;del.onclick=()=>{if(pages.length===1)return;if(!confirm('Удалить страницу «'+page.name+'»?'))return;pages=pages.filter(p=>p.id!==page.id);if(activePageId===page.id){activePageId=pages[0].id;blocks=pages[0].blocks||[];selected=null;render();inspect();}renderPages();saveProject();};row.append(open,rename,del);root.appendChild(row);});}
+function switchPage(id){syncActivePage();const page=pages.find(p=>p.id===id);if(!page)return;activePageId=id;blocks=page.blocks||[];selected=null;render();inspect();renderPages();saveProject();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ syncActivePage();renderPages();renderSiteNav();
+ const c=$('#canvas');c.innerHTML='';
+ if(!blocks.length){c.innerHTML='<div class="empty"><h3>Пока здесь пусто</h3><p>Добавьте первый элемент из левой панели</p></div>';return}
+ blocks.forEach(b=>{
+  let el=document.createElement('div');el.className='node'+(selected===b.id?' selected':'');el.dataset.id=b.id;
+  let content='';
+  if(b.type==='hero')content=`<section class="hero"><h1>${esc(b.title)}</h1><p>${esc(b.text)}</p><button class="site-button" data-site-action="1">${esc(b.button||'Подробнее')}</button></section>`;
+  if(b.type==='heading')content=`<h2 style="margin:5px 0;font-size:27px">${esc(b.title)}</h2>`;
+  if(b.type==='text')content=`<p style="line-height:1.65;color:#667085">${esc(b.text)}</p>`;
+  if(b.type==='button')content=`<button class="site-button" data-site-action="1">${esc(b.title)}</button>`;
+  if(b.type==='card')content=`<div class="content-card"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></div>`;
+  if(b.type==='metrics'){b.items=Array.isArray(b.items)&&b.items.length?b.items:[{label:'Доходы',value:'125 000',unit:'₽'},{label:'Расходы',value:'42 500',unit:'₽'},{label:'Задачи',value:'18',unit:'шт.'}];content=`<div><h3 style="margin:0 0 12px">${esc(b.title||'Показатели')}</h3><div class="metric-grid">${b.items.map(item=>`<div class="metric"><span>${esc(item.label||'Показатель')}</span><strong>${esc(item.value||'0')} ${esc(item.unit||'')}</strong></div>`).join('')}</div></div>`;}
+  if(b.type==='table'){const cols=(b.columns||'Название, Статус, Дата').split(',').map(x=>x.trim()).filter(Boolean);const rows=Array.isArray(b.records)?b.records:[];const q=(b.search||'').toLowerCase();const filtered=rows.map((row,i)=>({row,i})).filter(x=>x.row.join(' ').toLowerCase().includes(q)).filter(x=>!b.filterValue||String(x.row[Number(b.filterColumn)||0]??'').toLowerCase().includes(String(b.filterValue).toLowerCase())).sort((a,z)=>{const n=Number(b.sortColumn||0),av=String(a.row[n]??''),zv=String(z.row[n]??'');const cmp=av.localeCompare(zv,'ru',{numeric:true,sensitivity:'base'});return b.sortDirection==='desc'?-cmp:cmp;});content=`<div class="content-card"><h3>${esc(b.title||'Таблица')}</h3><div class="table-tools"><input data-table-search="${b.id}" placeholder="Поиск по таблице..." value="${esc(b.search||'')}"><select data-table-filter="${b.id}"><option value="">Все записи</option>${cols.map((c,i)=>`<option value="${i}" ${String(b.filterColumn??'')===String(i)?'selected':''}>${esc(c)}</option>`).join('')}</select><input data-table-filter-value="${b.id}" placeholder="Содержит значение..." value="${esc(b.filterValue||'')}"></div><div style="overflow:auto"><table class="preview-table"><thead><tr>${cols.map((x,i)=>`<th><button type="button" class="table-sort" data-table-sort="${b.id}" data-sort-column="${i}">${esc(x)} ${Number(b.sortColumn||0)===i?(b.sortDirection==='desc'?'↓':'↑'):'↕'}</button></th>`).join('')}</tr></thead><tbody>${filtered.map(x=>`<tr>${cols.map((_,i)=>`<td>${esc(x.row[i]??'')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${Math.max(cols.length,1)}" style="color:#98a2b3">Ничего не найдено</td></tr>`}</tbody></table></div><div class="hint">${filtered.length} записей</div></div>`;}
+  if(b.type==='form'){const labels=(b.fields||'Имя, Телефон, Комментарий').split(',').map(x=>x.trim()).filter(Boolean);content=`<form class="form-preview" data-casebase-form="${b.id}"><h3>${esc(b.title||'Оставить заявку')}</h3>${labels.map((label,i)=>`<label>${esc(label)}<input name="field_${i}" data-label="${esc(label)}" placeholder="${esc(label)}" ${i===0?'required':''}></label>`).join('')}<button type="submit">${esc(b.submitText||'Отправить заявку')}</button><div class="form-note">${previewMode?'Заполните форму — заявка сохранится в этом браузере.':'Форма будет доступна в предпросмотре.'}</div></form>`;}
+  el.innerHTML=content+`<div class="node-tools"><button data-act="drag" title="Перетащить" aria-label="Перетащить">⠿</button><button data-act="up">↑</button><button data-act="down">↓</button><button data-act="del">×</button></div>`;
+  el.addEventListener('click',e=>{if(e.target.closest('.node-tools'))return;if(previewMode && e.target.closest('[data-site-action]')){e.preventDefault();runButtonAction(b);return;}selected=b.id;render();inspect()});
+  el.querySelectorAll('[data-act]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();let i=blocks.findIndex(x=>x.id===b.id),a=e.currentTarget.dataset.act;if(a==='del'){blocks.splice(i,1);selected=null}else if(a!=='drag'){let j=a==='up'?i-1:i+1;if(j>=0&&j<blocks.length)[blocks[i],blocks[j]]=[blocks[j],blocks[i]]}render();inspect();saveProject()}));
+  const dragHandle=el.querySelector('[data-act="drag"]');
+  dragHandle.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startBlockDrag(e,b.id)});
+  c.appendChild(el);
+  el.querySelectorAll('[data-table-search]').forEach(input=>input.oninput=()=>{b.search=input.value;render();selected=b.id;saveProject();const n=document.querySelector('[data-table-search="'+b.id+'"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}});
+  el.querySelectorAll('[data-table-filter]').forEach(select=>select.onchange=()=>{b.filterColumn=select.value;render();selected=b.id;saveProject();});
+  el.querySelectorAll('[data-table-filter-value]').forEach(input=>input.oninput=()=>{b.filterValue=input.value;render();selected=b.id;saveProject();const n=document.querySelector('[data-table-filter-value="'+b.id+'"]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}});
+  el.querySelectorAll('[data-table-sort]').forEach(btn=>btn.onclick=e=>{e.stopPropagation();const col=Number(btn.dataset.sortColumn);b.sortDirection=Number(b.sortColumn||0)===col&&b.sortDirection!=='desc'?'desc':'asc';b.sortColumn=col;render();selected=b.id;saveProject();});
+
+ });
+}
+let blockDrag=null;
+function startBlockDrag(e,id){
+ if(blocks.length<2)return;
+ blockDrag={id,pointerId:e.pointerId,targetId:id,after:false,moved:false};
+ const node=document.querySelector(`.node[data-id="${id}"]`);if(node)node.classList.add('dragging');
+ document.addEventListener('pointermove',moveBlockDrag);
+ document.addEventListener('pointerup',finishBlockDrag,{once:true});
+ document.addEventListener('pointercancel',finishBlockDrag,{once:true});
+}
+function moveBlockDrag(e){
+ if(!blockDrag||e.pointerId!==blockDrag.pointerId)return;
+ const node=document.elementFromPoint(e.clientX,e.clientY)?.closest('.node');
+ if(!node)return;
+ const id=Number(node.dataset.id);if(!blocks.some(b=>b.id===id))return;
+ blockDrag.targetId=id;
+ blockDrag.after=e.clientY>node.getBoundingClientRect().top+node.getBoundingClientRect().height/2;
+ blockDrag.moved=true;
+ document.querySelectorAll('.node').forEach(n=>n.classList.remove('drop-before','drop-after'));
+ node.classList.add(blockDrag.after?'drop-after':'drop-before');
+}
+function finishBlockDrag(e){
+ if(!blockDrag)return;
+ const d=blockDrag;blockDrag=null;
+ document.removeEventListener('pointermove',moveBlockDrag);
+ const from=blocks.findIndex(b=>b.id===d.id),to=blocks.findIndex(b=>b.id===d.targetId);
+ if(d.moved&&from>=0&&to>=0&&from!==to){
+  const [item]=blocks.splice(from,1);
+  let insert=blocks.findIndex(b=>b.id===d.targetId);
+  if(d.after)insert++;
+  blocks.splice(Math.max(0,insert),0,item);
+  selected=item.id;render();inspect();saveProject();toast('Порядок блоков изменён');
+ }else{
+  document.querySelectorAll('.node').forEach(n=>n.classList.remove('dragging','drop-before','drop-after'));
+ }
+}
+function inspect(){
+ const box=$('#inspector'),b=blocks.find(x=>x.id===selected);
+ if(!b){box.innerHTML='<div class="hint">Выберите элемент на холсте, чтобы изменить его свойства.</div>';return}
+ let fields='';
+ if(b.title!==undefined)fields+=`<label>Заголовок / название</label><input id="propTitle" value="${esc(b.title)}">`;
+ if(b.text!==undefined)fields+=`<label>Текст</label><textarea id="propText">${esc(b.text)}</textarea>`;
+ if(b.button!==undefined)fields+=`<label>Текст кнопки</label><input id="propButton" value="${esc(b.button)}">`;
+ if(b.type==='form'){b.fields=b.fields||'Имя, Телефон, Комментарий';b.submitText=b.submitText||'Отправить заявку';fields+=`<label>Поля формы (через запятую)</label><textarea id="propFields">${esc(b.fields)}</textarea><label>Текст кнопки отправки</label><input id="propSubmitText" value="${esc(b.submitText)}"><button class="small" id="viewSubmissions" style="margin-top:12px">Посмотреть заявки</button><div id="submissionList" class="hint"></div>`;}
+ if(b.type==='metrics'){b.items=Array.isArray(b.items)&&b.items.length?b.items:[{label:'Показатель 1',value:'0',unit:''}];fields+=`<label>Карточки показателей</label><div class="hint">Одна строка — один показатель. Формат: название | значение | единица измерения</div><textarea id="propMetricItems" rows="6">${esc(b.items.map(x=>[x.label||'',x.value||'',x.unit||''].join(' | ')).join('\\n'))}</textarea>`;}
+ if(b.type==='table'){b.columns=b.columns||'Название, Статус, Дата';b.records=Array.isArray(b.records)?b.records:[];fields+=`<label>Столбцы таблицы (через запятую)</label><textarea id="propColumns">${esc(b.columns)}</textarea><div class="hint">Добавляйте столбцы через запятую. Порядок значений в записи должен совпадать с порядком столбцов.</div><label>Новая запись</label><input id="newTableRecord" placeholder="Например: Ремонт ворот | В работе | 08.12.2026"><button class="small primary" id="addTableRecord" style="margin-top:8px;width:100%">＋ Добавить запись</button><div id="tableRecordList" class="hint" style="margin-top:10px"></div>`;}
+ if(b.type==='button'||b.type==='hero'){
+  b.actionType=b.actionType||'message';b.actionValue=b.actionValue||'Кнопка работает!';
+  fields+=`<label>Действие кнопки</label><select id="propActionType"><option value="message" ${b.actionType==='message'?'selected':''}>Показать сообщение</option><option value="url" ${b.actionType==='url'?'selected':''}>Открыть ссылку</option></select><label id="actionValueLabel">${b.actionType==='url'?'Адрес ссылки':'Текст сообщения'}</label><input id="propActionValue" value="${esc(b.actionValue)}" placeholder="${b.actionType==='url'?'https://example.com':'Введите сообщение'}">`;
+ }
+ box.innerHTML=`<div class="sub">Тип: ${esc(b.type)}</div>${fields}<button class="small" id="deleteSelected" style="margin-top:15px;color:#ff9b9b">Удалить элемент</button>`;
+ ['propTitle','propText','propButton'].forEach(id=>{let input=$('#'+id);if(input)input.addEventListener('input',()=>{let key=id==='propTitle'?'title':id==='propText'?'text':'button';b[key]=input.value;render();selected=b.id;saveProject();})});
+ const fieldsInput=$('#propFields'),submitText=$('#propSubmitText');if(fieldsInput)fieldsInput.oninput=()=>{b.fields=fieldsInput.value;saveProject()};if(submitText)submitText.oninput=()=>{b.submitText=submitText.value;saveProject()};
+ const metricItemsInput=$('#propMetricItems');if(metricItemsInput)metricItemsInput.onchange=()=>{const parsed=metricItemsInput.value.split('\\n').map(line=>line.split('|').map(x=>x.trim())).filter(parts=>parts.some(Boolean));if(!parsed.length){toast('Добавьте хотя бы один показатель');return;}if(parsed.some(parts=>!parts[0]||!parts[1])){toast('Для каждого показателя нужны название и значение');return;}b.items=parsed.map(parts=>({label:parts[0],value:parts[1],unit:parts[2]||''}));render();selected=b.id;inspect();saveProject();toast('Показатели обновлены');};
+ const columnsInput=$('#propColumns');if(columnsInput)columnsInput.oninput=()=>{b.columns=columnsInput.value;render();selected=b.id;saveProject()};
+ const recordInput=$('#newTableRecord'),addRecord=$('#addTableRecord'),recordList=$('#tableRecordList');
+ if(recordList&&b.type==='table'){const cols=(b.columns||'').split(',').map(x=>x.trim()).filter(Boolean);recordList.innerHTML=b.records.length?b.records.map((row,i)=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><b>Запись ${i+1}</b><button class="small" data-remove-record="${i}" style="margin-left:auto;color:#ff9b9b">Удалить</button></div><div style="display:grid;gap:6px">${cols.map((col,j)=>`<label style="margin:0">${esc(col)}<input data-edit-record="${i}" data-edit-cell="${j}" value="${esc(row[j]??'')}" style="margin-top:3px"></label>`).join('')}</div></div>`).join(''):'Записей пока нет.';recordList.querySelectorAll('[data-remove-record]').forEach(btn=>btn.onclick=()=>{b.records.splice(Number(btn.dataset.removeRecord),1);inspect();render();saveProject();});recordList.querySelectorAll('[data-edit-record]').forEach(input=>input.onchange=()=>{b.records[Number(input.dataset.editRecord)][Number(input.dataset.editCell)]=input.value;render();selected=b.id;saveProject();});}
+ if(addRecord)addRecord.onclick=()=>{const cols=(b.columns||'Название, Статус, Дата').split(',').map(x=>x.trim()).filter(Boolean);const values=(recordInput.value||'').split('|').map(x=>x.trim());if(!recordInput.value.trim()){toast('Введите значения записи');return;}if(values.length!==cols.length){toast('Нужно указать '+cols.length+' значения через символ |');return;}b.records=b.records||[];b.records.push(values);recordInput.value='';inspect();render();saveProject();toast('Запись добавлена');};
+ const viewSubmissions=$('#viewSubmissions');if(viewSubmissions)viewSubmissions.onclick=async()=>{const entries=getFormSubmissions(b.id);let html=entries.length?entries.slice().reverse().map((entry,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>Локальная заявка ${entries.length-i}</b><br>${esc(new Date(entry.createdAt).toLocaleString())}<br>${Object.entries(entry.values).map(([k,v])=>esc(k)+': '+esc(v)).join('<br>')}</div>`).join(''):'Локальных заявок пока нет.';if(cloudSession&&cloudProjectId){try{const rows=await cloudRequest('/rest/v1/studio_form_submissions?select=form_title,data,created_at&project_id=eq.'+encodeURIComponent(cloudProjectId)+'&form_id=eq.'+encodeURIComponent(String(b.id))+'&order=created_at.desc&limit=100');html+=rows.map((r,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>Облачная заявка ${i+1}</b><br>${esc(new Date(r.created_at).toLocaleString())}<br>${Object.entries(r.data||{}).map(([k,v])=>esc(k)+': '+esc(v)).join('<br>')}</div>`).join('');}catch(e){html+='<p>Ошибка загрузки из облака: '+esc(e.message)+'</p>';}}$('#submissionList').innerHTML=html;};
+ const actionType=$('#propActionType'),actionValue=$('#propActionValue');
+ if(actionType)actionType.onchange=()=>{b.actionType=actionType.value;b.actionValue=b.actionType==='url'?'https://example.com':'Кнопка работает!';inspect();saveProject()};
+ if(actionValue)actionValue.oninput=()=>{b.actionValue=actionValue.value;saveProject()};
+ $('#deleteSelected').onclick=()=>{blocks=blocks.filter(x=>x.id!==selected);selected=null;render();inspect();saveProject()};
+}
+const FORM_STORAGE_KEY='casebase_studio_form_submissions_v1';
+function getFormSubmissions(blockId){try{return (JSON.parse(localStorage.getItem(FORM_STORAGE_KEY)||'{}')[blockId]||[])}catch(e){return []}}
+document.addEventListener('submit',async e=>{const form=e.target.closest('[data-casebase-form]');if(!form||!previewMode)return;e.preventDefault();const blockId=form.dataset.casebaseForm;const values={};new FormData(form).forEach((value,key)=>{const label=form.querySelector(`[name="${key}"]`)?.dataset.label||key;values[label]=String(value)});const all=JSON.parse(localStorage.getItem(FORM_STORAGE_KEY)||'{}');all[blockId]=all[blockId]||[];try{if(cloudProjectId){const block=blocks.find(x=>String(x.id)===String(blockId));await sendCloudSubmission(blockId,block?.title||'Заявка',values);all[blockId].push({createdAt:new Date().toISOString(),values,cloud:true});localStorage.setItem(FORM_STORAGE_KEY,JSON.stringify(all));form.reset();alert('Спасибо! Заявка отправлена и сохранена в облаке.');}else{all[blockId].push({createdAt:new Date().toISOString(),values});localStorage.setItem(FORM_STORAGE_KEY,JSON.stringify(all));form.reset();alert('Заявка сохранена только в этом браузере. Для облачного хранения войдите в CASEBASE Studio.');}}catch(err){alert('Не удалось отправить заявку в облако: '+err.message+'\nДанные сохранены локально.');all[blockId].push({createdAt:new Date().toISOString(),values});localStorage.setItem(FORM_STORAGE_KEY,JSON.stringify(all));form.reset();}});
+function runButtonAction(b){
+ const kind=b.actionType||'message',value=(b.actionValue||'').trim();
+ if(kind==='url'){
+  if(!/^https?:\/\//i.test(value)){toast('Укажите ссылку, начинающуюся с https:// или http://');return;}
+  window.open(value,'_blank','noopener');
+ }else alert(value||'Кнопка работает!');
+}
+function add(type){
+ const defaults={heading:{title:'Новый заголовок'},text:{text:'Добавьте описание вашего раздела или услуги.'},button:{title:'Новая кнопка'},card:{title:'Новая карточка',text:'Описание карточки. Измените этот текст в свойствах.'},metrics:{title:'Ключевые показатели',items:[{label:'Доходы',value:'125 000',unit:'₽'},{label:'Расходы',value:'42 500',unit:'₽'},{label:'Задачи',value:'18',unit:'шт.'}]},table:{title:'Мои записи',columns:'Название, Статус, Дата',records:[]},form:{title:'Оставить заявку',fields:'Имя, Телефон, Комментарий',submitText:'Отправить заявку'}};
+ blocks.push({id:nextId++,type,...defaults[type]});selected=blocks[blocks.length-1].id;render();inspect();saveProject();toast('Элемент добавлен');
+}
+function toast(t){let x=$('#toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2200)}
+document.querySelectorAll('.block-btn').forEach(b=>b.onclick=()=>add(b.dataset.type));
+$('#projectTitle').oninput=e=>{$('#siteBrand').textContent=e.target.value.toUpperCase();document.title=e.target.value+' — CASEBASE Studio';saveProject()};
+$('#accent').oninput=e=>{document.documentElement.style.setProperty('--yellow',e.target.value);saveProject()};
+$('#addPage').onclick=()=>{syncActivePage();const name=prompt('Название новой страницы:','Новая страница');if(!name||!name.trim())return;const page={id:nextPageId++,name:name.trim(),blocks:[]};pages.push(page);activePageId=page.id;blocks=page.blocks;selected=null;render();inspect();renderPages();saveProject();toast('Страница создана')};
+$('#previewBtn').onclick=()=>{previewMode=!previewMode;document.body.classList.toggle('preview-mode',previewMode);$('#previewBtn').textContent=previewMode?'Вернуться в редактор':'Предпросмотр';selected=null;inspect();render();toast(previewMode?'Открыт предпросмотр сайта':'Вы вернулись в редактор')};
+$('#desktopBtn').onclick=()=>{$('#canvasWrap').style.maxWidth='900px';mobile=false};
+$('#mobileBtn').onclick=()=>{$('#canvasWrap').style.maxWidth='390px';mobile=true};
+function exportAction(b,label){const value=esc(b.actionValue||'Кнопка работает!');if((b.actionType||'message')==='url' && /^https?:\/\//i.test(b.actionValue||''))return `<a class="btn" href="${value}" target="_blank" rel="noopener">${esc(label)}</a>`;return `<button class="btn" type="button" onclick="alert(decodeURIComponent('${encodeURIComponent(b.actionValue||'Кнопка работает!').replace(/'/g,'%27')}'))">${esc(label)}</button>`;}
+function exportBlockHTML(b){
+ if(b.type==='hero')return `<section class="hero"><h1>${esc(b.title)}</h1><p>${esc(b.text)}</p>${exportAction(b,b.button||'Подробнее')}</section>`;
+ if(b.type==='heading')return `<h2>${esc(b.title)}</h2>`;
+ if(b.type==='text')return `<p>${esc(b.text)}</p>`;
+ if(b.type==='button')return exportAction(b,b.title);
+ if(b.type==='card')return `<section class="card"><h3>${esc(b.title)}</h3><p>${esc(b.text)}</p></section>`;
+ if(b.type==='metrics'){const items=Array.isArray(b.items)&&b.items.length?b.items:[{label:'Показатель',value:'0',unit:''}];return `<section><h2>${esc(b.title||'Показатели')}</h2><div class="grid">${items.map(item=>`<article>${esc(item.label||'Показатель')}<strong>${esc(item.value||'0')} ${esc(item.unit||'')}</strong></article>`).join('')}</div></section>`;}
+ if(b.type==='form'){const labels=(b.fields||'Имя, Телефон, Комментарий').split(',').map(x=>x.trim()).filter(Boolean);const projectId=cloudProjectId||'';return `<form class="card" data-casebase-export-form="${esc(b.id)}" data-project-id="${esc(projectId)}" data-form-title="${esc(b.title||'Заявка')}"><h3>${esc(b.title||'Оставить заявку')}</h3>${labels.map((label,i)=>`<label style="display:block;margin:12px 0 5px">${esc(label)}<input name="${esc(label)}" ${i===0?'required':''} style="display:block;width:100%;padding:10px;border:1px solid #ddd;border-radius:7px"></label>`).join('')}<button class="btn" type="submit">${esc(b.submitText||'Отправить заявку')}</button><p class="form-result" aria-live="polite"></p></form>`;}
+ if(b.type==='table'){const cols=(b.columns||'Название, Статус, Дата').split(',').map(x=>x.trim()).filter(Boolean);const rows=Array.isArray(b.records)?b.records:[];return `<section class="card" data-export-table><h3>${esc(b.title||'Таблица')}</h3><input class="export-search" placeholder="Поиск по таблице..." style="width:100%;padding:9px;margin:8px 0;border:1px solid #ddd;border-radius:7px"><div style="overflow:auto"><table><thead><tr>${cols.map((x,i)=>`<th><button type="button" data-export-sort="${i}">${esc(x)} ↕</button></th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${cols.map((_,i)=>`<td>${esc(row[i]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>`;}
+}
+function exportHTML(){
+ syncActivePage();
+ const title=$('#projectTitle').value||'Мой проект',accent=$('#accent').value;
+ const nav=pages.map((p,i)=>`<button class="nav-link${i===0?' active':''}" type="button" data-page-link="${esc(p.id)}">${esc(p.name)}</button>`).join('');
+ const pageMarkup=pages.map((p,i)=>`<section class="site-page" data-page="${esc(p.id)}" ${i?'hidden':''}><main>${(p.blocks||[]).map(exportBlockHTML).join('\n')||'<div class="empty">Страница пока пустая</div>'}</main></section>`).join('\n');
+ return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#202633;font:16px system-ui}header{padding:18px 5%;background:white;border-bottom:1px solid #e5e7eb;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.site-nav{display:flex;gap:8px;flex-wrap:wrap}.nav-link{border:0;background:transparent;color:#475467;padding:8px 11px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px}.nav-link.active{background:${accent};color:#171717;font-weight:700}main{max-width:1000px;margin:35px auto;padding:0 20px;display:grid;gap:18px}.hero,.card,article{background:white;border:1px solid #e5e7eb;border-radius:13px;padding:24px}.hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 12px}.hero p,p{color:#667085;line-height:1.6}.btn{display:inline-block;background:${accent};color:#171717;text-decoration:none;padding:11px 16px;border:0;border-radius:8px;font-weight:700;margin-top:8px;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.grid strong{display:block;font-size:23px;margin-top:10px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #eee}.empty{padding:30px;background:#fff;border:1px dashed #ccd2dc;border-radius:12px;color:#667085}@media(max-width:600px){.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.site-nav{width:100%}}</style></head><body><header><span>${esc(title)}</span><nav class="site-nav" aria-label="Навигация по страницам">${nav}</nav></header>${pageMarkup}<script>const SB_URL='${SUPABASE_URL}';const SB_KEY='${SUPABASE_ANON_KEY}';const SB_ANON_JWT='${SUPABASE_LEGACY_ANON_KEY}';document.querySelectorAll('[data-page-link]').forEach(link=>link.addEventListener('click',()=>{const id=link.dataset.pageLink;document.querySelectorAll('.site-page').forEach(page=>page.hidden=page.dataset.page!==id);document.querySelectorAll('[data-page-link]').forEach(item=>item.classList.toggle('active',item===link));window.scrollTo({top:0,behavior:'smooth'});}));document.addEventListener('submit',async e=>{const f=e.target.closest('[data-casebase-export-form]');if(!f)return;e.preventDefault();const out=f.querySelector('.form-result');const project=f.dataset.projectId;if(!project){out.textContent='Форма пока не подключена к облачной базе. Владелец должен войти в CASEBASE Studio и заново экспортировать сайт.';return;}const data=Object.fromEntries(new FormData(f).entries());out.textContent='Отправляем…';try{const r=await fetch(SB_URL+'/rest/v1/studio_form_submissions',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_ANON_JWT,'Prefer':'return=minimal'},body:JSON.stringify({project_id:project,form_id:f.dataset.casebaseExportForm,form_title:f.dataset.formTitle,data})});if(!r.ok)throw new Error(await r.text());f.reset();out.textContent='Спасибо! Заявка отправлена.';}catch(err){out.textContent='Не удалось отправить заявку. Попробуйте позже.';console.error(err);}});<\/script></body></html>`;
+}
+function download(name,content,type){let blob=new Blob([content],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('#exportBtn').onclick=()=>{syncActivePage();download('index.html',exportHTML(),'text/html');download('casebase-studio-project.json',JSON.stringify({version:3,name:$('#projectTitle').value,accent:$('#accent').value,pages,activePageId},null,2),'application/json');toast('Экспортирован сайт со всеми страницами и JSON проекта')};
+$('#cloudProjectSelect').onchange=e=>switchCloudProject(e.target.value);$('#createCloudProject').onclick=createCloudProject;$('#renameCloudProject').onclick=renameCloudProject;$('#deleteCloudProject').onclick=deleteCloudProject;$('#cloudSignIn').onclick=()=>cloudAuth('signin');$('#cloudSignUp').onclick=()=>cloudAuth('signup');$('#cloudSignOut').onclick=()=>{cloudSession=null;cloudProjectId=null;cloudProjects=[];persistCloudSession();$('#cloudSubmissionList').innerHTML='';$('#cloudEmail').disabled=false;$('#cloudPassword').disabled=false;updateCloudUI();cloudMessage('Вы вышли из аккаунта.');};$('#refreshCloudSubmissions').onclick=loadCloudSubmissions;
+loadProject();render();inspect();renderPages();renderSiteNav();saveProject();updateCloudUI();restoreCloudSession();
+</script>
+</body></html>
